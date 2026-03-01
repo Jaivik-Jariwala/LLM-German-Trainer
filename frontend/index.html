@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeutschTrainer AI — German A1/A2 Exam Prep</title>
+  <meta name="description"
+    content="AI-powered German A1 and A2 exam trainer. Practice Listening, Reading, Writing, and Speaking with Gemini 2.5 Pro feedback." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+
+<body>
+
+  <!-- ══════════════════════ HOME VIEW ══════════════════════ -->
+  <div id="view-home" class="view active">
+    <div class="hero-bg">
+      <div class="flag-stripe s1"></div>
+      <div class="flag-stripe s2"></div>
+      <div class="flag-stripe s3"></div>
+    </div>
+    <div class="hero-content">
+      <div class="logo-wrap">
+        <div class="logo-icon">🇩🇪</div>
+        <h1 class="logo-text">Deutsch<span>Trainer</span> AI</h1>
+      </div>
+      <p class="hero-sub">Powered by Gemini 2.5 Pro · Goethe A1 / A2 Exam Prep</p>
+      <p class="hero-desc">
+        Master all four exam sections — Listening, Reading, Writing, and Speaking —
+        with AI-generated questions and instant feedback tailored to your level.
+      </p>
+      <div class="hero-stats">
+        <div class="stat"><span class="sval">4</span><span class="slabel">Exam Sections</span></div>
+        <div class="stat"><span class="sval">2</span><span class="slabel">Proficiency Levels</span></div>
+        <div class="stat"><span class="sval">∞</span><span class="slabel">AI Questions</span></div>
+      </div>
+      <button class="btn-primary pulse" onclick="showView('view-level')">Start Training →</button>
+    </div>
+    <div class="floating-words" id="floatingWords"></div>
+  </div>
+
+  <!-- ══════════════════════ LEVEL SELECT VIEW ══════════════════════ -->
+  <div id="view-level" class="view">
+    <header class="top-bar">
+      <button class="btn-back" onclick="showView('view-home')">← Back</button>
+      <span class="top-title">Select Your Level</span>
+    </header>
+    <div class="center-content">
+      <h2 class="section-heading">What is your German level?</h2>
+      <p class="section-sub">Choose the level that matches your current knowledge</p>
+      <div class="level-grid">
+        <div class="level-card" id="card-a1" onclick="selectLevel('A1')">
+          <div class="level-badge">A1</div>
+          <h3>Beginner</h3>
+          <p>Basic phrases, simple greetings, numbers, family, everyday vocabulary. You can introduce yourself and
+            understand very simple conversations.</p>
+          <ul class="level-topics">
+            <li>👋 Greetings & Introductions</li>
+            <li>🔢 Numbers & Time</li>
+            <li>👨‍👩‍👧 Family & Friends</li>
+            <li>🍞 Food & Shopping</li>
+            <li>🏠 Home & Places</li>
+          </ul>
+          <button class="btn-level">Choose A1</button>
+        </div>
+        <div class="level-card" id="card-a2" onclick="selectLevel('A2')">
+          <div class="level-badge a2">A2</div>
+          <h3>Elementary</h3>
+          <p>Broader vocabulary, past tense, travel, work, health topics. You can communicate in simple routine tasks
+            and exchange basic information.</p>
+          <ul class="level-topics">
+            <li>✈️ Travel & Hotel</li>
+            <li>💼 Work & Office</li>
+            <li>🏥 Health & Appointments</li>
+            <li>🏡 Housing & Living</li>
+            <li>📱 Communication</li>
+          </ul>
+          <button class="btn-level a2">Choose A2</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-section" class="view">
+    <header class="top-bar">
+      <button class="btn-back" onclick="showView('view-level')">← Back</button>
+      <span class="top-title">Select Exam Section — <span id="levelBadge" class="badge-inline"></span></span>
+    </header>
+    <div class="center-content">
+      <h2 class="section-heading">Which section would you like to practice?</h2>
+      <p class="section-sub">Each section mirrors the real Goethe exam format</p>
+      <div class="section-grid" id="sectionGrid"></div>
+
+      <div class="practice-divider">
+        <span>or learn step by step</span>
+      </div>
+      <button class="btn-practice-mode" onclick="showView('view-practice-select')">
+        🧠 Practice Mode — Master Vocabulary, Sentences & Grammar
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════ EXAM VIEW ══════════════════════ -->
+  <div id="view-exam" class="view">
+    <header class="exam-bar">
+      <button class="btn-back" onclick="confirmExitExam()">✕ Exit</button>
+      <div class="exam-info">
+        <span id="examTitle" class="exam-title"></span>
+        <span id="examLevel" class="exam-lvl-badge"></span>
+      </div>
+      <div class="timer-wrap">
+        <div class="timer-icon">⏱</div>
+        <div id="timerDisplay" class="timer-val">20:00</div>
+      </div>
+    </header>
+
+    <div class="exam-progress-bar">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+
+    <div class="exam-body">
+      <!-- Loading state -->
+      <div id="examLoading" class="loading-wrap">
+        <div class="spinner"></div>
+        <p class="loading-text">Generating your questions with Gemini 2.5 Pro...</p>
+        <p class="loading-sub">This may take a few seconds</p>
+      </div>
+
+      <!-- Question panel -->
+      <div id="examQuestion" class="question-panel hidden">
+        <div class="question-count">
+          Question <span id="qCurrent">1</span> of <span id="qTotal">5</span>
+        </div>
+
+        <!-- Listening: audio player -->
+        <div id="listeningPanel" class="listening-panel hidden">
+          <div class="audio-card">
+            <div class="audio-icon">🔊</div>
+            <div class="audio-text-wrap">
+              <p class="audio-label">Listen carefully:</p>
+              <p id="audioText" class="audio-content"></p>
+            </div>
+            <button class="btn-play" id="playBtn" onclick="playAudio()">▶ Play Audio</button>
+          </div>
+        </div>
+
+        <!-- Reading: passage -->
+        <div id="readingPanel" class="reading-panel hidden">
+          <div class="passage-card">
+            <div class="passage-label">📖 Read the following text:</div>
+            <p id="passageText" class="passage-content"></p>
+          </div>
+        </div>
+
+        <!-- Question text -->
+        <h2 id="questionText" class="question-text"></h2>
+
+        <!-- MCQ options -->
+        <div id="optionsGrid" class="options-grid"></div>
+
+        <!-- Writing textarea -->
+        <div id="writingPanel" class="writing-panel hidden">
+          <textarea id="writingAnswer" class="writing-input" placeholder="Write your answer in German here..."
+            rows="8"></textarea>
+          <div class="writing-actions">
+            <span class="word-count" id="wordCount">0 words</span>
+            <button class="btn-submit-writing" onclick="submitWriting()">Submit for AI Evaluation →</button>
+          </div>
+          <div id="writingFeedback" class="ai-feedback hidden"></div>
+        </div>
+
+        <!-- Speaking panel -->
+        <div id="speakingPanel" class="speaking-panel hidden">
+          <div class="mic-wrap">
+            <button class="btn-mic" id="micBtn" onclick="toggleSpeaking()">
+              <span class="mic-icon">🎤</span>
+              <span class="mic-label">Tap to Speak</span>
+            </button>
+            <div class="speaking-status" id="speakingStatus">Press the button to start recording</div>
+            <div class="transcript-box hidden" id="transcriptBox">
+              <p class="transcript-label">Your response (transcribed):</p>
+              <p id="transcriptText" class="transcript-content"></p>
+            </div>
+            <button class="btn-submit-speaking hidden" id="submitSpeaking" onclick="submitSpeaking()">Submit for AI
+              Evaluation →</button>
+            <div id="speakingFeedback" class="ai-feedback hidden"></div>
+          </div>
+        </div>
+
+        <!-- Answer feedback banner -->
+        <div id="answerFeedback" class="answer-feedback hidden">
+          <div id="feedbackIcon" class="feedback-icon"></div>
+          <div class="feedback-content">
+            <div id="feedbackTitle" class="feedback-title"></div>
+            <div id="feedbackExplanation" class="feedback-explanation"></div>
+          </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="question-nav">
+          <button class="btn-prev" id="btnPrev" onclick="prevQuestion()" disabled>← Previous</button>
+          <button class="btn-next" id="btnNext" onclick="nextQuestion()">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════ RESULTS VIEW ══════════════════════ -->
+  <div id="view-results" class="view">
+    <header class="top-bar">
+      <button class="btn-back" onclick="showView('view-section')">← Back to Sections</button>
+      <span class="top-title">Results</span>
+    </header>
+    <div class="results-body">
+      <div class="results-card">
+        <div id="resultsEmoji" class="results-emoji">🏆</div>
+        <h2 id="resultsTitle" class="results-title"></h2>
+        <div id="scoreCircle" class="score-circle">
+          <svg viewBox="0 0 100 100">
+            <circle class="sc-bg" cx="50" cy="50" r="40" />
+            <circle class="sc-fill" id="scFill" cx="50" cy="50" r="40" />
+          </svg>
+          <div class="score-text">
+            <span id="scoreVal" class="score-num">0</span>
+            <span class="score-denom">/ <span id="scoreDenom">5</span></span>
+          </div>
+        </div>
+        <p id="resultsMessage" class="results-msg"></p>
+        <div id="resultsBreakdown" class="results-breakdown"></div>
+        <div class="results-actions">
+          <button class="btn-primary" onclick="retryExam()">Retry This Section</button>
+          <button class="btn-secondary" onclick="showView('view-section')">Choose Another Section</button>
+          <button class="btn-ghost" onclick="showView('view-level')">Change Level</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ PRACTICE MODULE SELECT VIEW ══════════════ -->
+  <div id="view-practice-select" class="view">
+    <header class="top-bar">
+      <button class="btn-back" onclick="showView('view-section')">← Back</button>
+      <span class="top-title">Practice Mode — <span id="practiceLevelBadge" class="badge-inline"></span></span>
+    </header>
+    <div class="center-content">
+      <h2 class="section-heading">🧠 Progressive Learning</h2>
+      <p class="section-sub">Master German step by step — from basic words to full sentences to grammar rules</p>
+      <div class="pmod-grid">
+
+        <div class="pmod-card" onclick="startPracticeModule('vocab')">
+          <div class="pmod-step">Step 1</div>
+          <div class="pmod-icon">🗂</div>
+          <h3>Vocabulary Drills</h3>
+          <p>Test yourself on basic words: numbers, seasons, months, colors, family, food, places and more. Instant
+            flashcard-style MCQ — no internet needed.</p>
+          <ul class="pmod-list">
+            <li>🔢 Numbers 1–20</li>
+            <li>🍂 Seasons &amp; Weather</li>
+            <li>📅 Days &amp; Months</li>
+            <li>🎨 Colors, Family, Food &amp; more</li>
+          </ul>
+          <button class="btn-pmod gold">Start Vocabulary →</button>
+        </div>
+
+        <div class="pmod-card" onclick="startPracticeModule('sentence')">
+          <div class="pmod-step">Step 2</div>
+          <div class="pmod-icon">📝</div>
+          <h3>Sentence Builder</h3>
+          <p>Practice forming correct German sentences. AI generates word-order, translation, and fill-in-the-blank
+            exercises at your level.</p>
+          <ul class="pmod-list">
+            <li>🔀 Word order (Verb-2nd rule)</li>
+            <li>🔁 English → German translation</li>
+            <li>📝 Fill in the blank</li>
+            <li>💬 Simple dialogue completion</li>
+          </ul>
+          <button class="btn-pmod blue">Start Sentences →</button>
+        </div>
+
+        <div class="pmod-card" onclick="startPracticeModule('grammar')">
+          <div class="pmod-step">Step 3</div>
+          <div class="pmod-icon">📐</div>
+          <h3>Grammar Trainer</h3>
+          <p>Tackle the key A1 grammar rules. AI generates targeted quizzes on articles, verb conjugation, negation and
+            basic cases.</p>
+          <ul class="pmod-list">
+            <li>🏷 der / die / das articles</li>
+            <li>🔤 Verb conjugation (sein, haben)</li>
+            <li>🚫 Negation: nicht vs kein</li>
+            <li>🔡 Nominative &amp; Accusative</li>
+          </ul>
+
+          <div class="pmod-card" onclick="startStatementFormation()">
+            <div class="pmod-step">Step 4 — Collins 3000</div>
+            <div class="pmod-icon">🗣</div>
+            <h3>Statement Formation</h3>
+            <p>Test ALL your word skills using Collins 3000 vocabulary. See words in example sentences, fill in blanks,
+              and form complete statements.</p>
+            <ul class="pmod-list">
+              <li>📖 200+ Collins words with examples</li>
+              <li>🔤 Complete-the-sentence drills</li>
+              <li>🧑‍🏫 Instant teaching on wrong answers</li>
+              <li>🤖 AI statement challenges</li>
+            </ul>
+            <button class="btn-pmod gold">Start Statement Training →</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ══════════════ PRACTICE SESSION VIEW ══════════════════════ -->
+    <div id="view-practice" class="view">
+      <header class="top-bar">
+        <button class="btn-back" onclick="showView('view-practice-select')">← Back</button>
+        <span class="top-title">Practice Mode</span>
+      </header>
+      <div class="practice-session-body">
+        <div id="practiceBody" class="practice-body"></div>
+      </div>
+    </div>
+
+
+    <div id="apiKeyModal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-icon">🔑</div>
+        <h3>Gemini API Key Required</h3>
+        <p>Add your key to <code>backend/.env</code> as <code>GEMINI_API_KEY=your_key</code> and restart the server.</p>
+        <a href="https://aistudio.google.com/app/apikey" target="_blank" class="btn-primary"
+          style="display:inline-block;text-decoration:none">Get API Key →</a>
+        <button class="btn-ghost" onclick="document.getElementById('apiKeyModal').classList.add('hidden')"
+          style="margin-top:10px">Dismiss</button>
+      </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+    <script src="/static/exam.js"></script>
+    <script src="/static/collins_vocab.js"></script>
+    <script src="/static/practice.js"></script>
+    <script src="/static/statement_formation.js"></script>
+</body>
+
+</html>
